@@ -7,9 +7,13 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--red:#a3101f;--milk:#fbf3e4;--card:#fffaf0;--ink:#3a1216;--muted:#7d5a55}
+:root{--red:#a3101f;--milk:#fbf3e4;--card:#fffaf0;--ink:#3a1216;--muted:#7d5a55;--bg:#fbf3e4}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d0d10;--card:#2e171b;--ink:#fbf3e4;--muted:#d3b3ab}
+.opts{display:flex;gap:10px;margin-top:10px}
+.opts button{flex:1;padding:11px;border-radius:99px;background:none;color:var(--ink);border:1px solid var(--red)}
+.opts button.on{background:var(--red);color:#fbf3e4}
 *{box-sizing:border-box;margin:0}
-body{background:var(--milk);color:var(--ink);font:16px/1.5 "Nunito Sans",sans-serif;padding-bottom:90px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",sans-serif;padding-bottom:90px}
 header{background:var(--red);color:var(--milk);padding:28px 20px 16px;text-align:center}
 .edge{height:14px;background:radial-gradient(circle at 12px 0,var(--red) 12px,transparent 13px) 0 0/24px 14px}
 h1,h2{font-family:"Playfair Display",serif;line-height:1.2}
@@ -29,48 +33,87 @@ button{border:0;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
 .ava{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:var(--red);color:var(--milk);display:grid;place-items:center;font-size:38px;overflow:hidden}
 .ava img{width:100%;height:100%;object-fit:cover}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--red);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;background:none;color:var(--milk);padding:10px;border-radius:99px}
+nav button{font-size:12px!important;flex:1;background:none;color:var(--milk);padding:10px;border-radius:99px}
 nav button.on{background:var(--milk);color:var(--red)}
-input{width:100%;margin:10px 0;padding:12px;border-radius:14px;border:1px solid #a3101f55;background:var(--milk);color:var(--ink);font:16px "Nunito Sans",sans-serif;text-align:center}
+input{width:100%;margin:10px 0;padding:12px;border-radius:14px;border:1px solid #a3101f55;background:var(--bg);color:var(--ink);font:16px "Nunito Sans",sans-serif;text-align:center}
 .ava{cursor:pointer}
 .me .buy{margin:4px 0}
+dialog{margin:auto;width:92%;max-width:440px;border:0;border-radius:20px;padding:20px;background:var(--bg);color:var(--ink)}
+dialog p{white-space:pre-line;margin:10px 0;user-select:text}
+dialog .buy{width:100%;margin-top:8px}
+section:not([hidden]){animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+nav button{transition:background-color .3s,color .3s}
+@media(prefers-reduced-motion:reduce){section:not([hidden]){animation:none}}
+#courses{grid-template-columns:1fr}
+#courses article{display:flex;flex-direction:column}
+#courses .photo{height:auto;aspect-ratio:4/5}
+#courses .body{padding:12px;flex:1;display:flex;flex-direction:column}
+#courses h2{font-size:21px;overflow-wrap:anywhere}
+#courses p{font-size:15px}
+#courses .row{margin-top:auto;padding-top:10px;justify-content:flex-end}
+#courses .add{width:52px;font-size:24px;padding:6px 0;border:2px solid var(--red)}
+#courses .add.in{background:#fff;color:var(--red)}
+#courses article{flex-direction:row}
+#courses .photo{width:38%;flex:none;height:auto;aspect-ratio:auto;min-height:150px}
+#courses .body{min-width:0}
+#courses h2{font-size:18px}
+#courses p{font-size:14px}
+#courses .add{width:46px}
 </style>
 </head>
 <body>
-<header><h1>Shabnam Patisserie</h1><div>Курсы по выпечке и десертам</div></header>
+<header><h1>Shabnam Patisserie</h1><div data-t="sub">Курсы по выпечке и десертам</div></header>
 <div class="edge"></div>
 
 <section id="courses"></section>
 
-<section id="profile" hidden>
-  <div class="box me">
-    <label class="ava" id="ava" for="file">🧁</label>
-    <label for="file"><u>Изменить фото</u></label>
-    <input type="file" id="file" accept="image/*" hidden>
-    <h2 id="name">Гость</h2>
-    <p id="user">Откройте приложение через Telegram</p>
-    <input id="newName" placeholder="Ваше имя" maxlength="40">
-    <button class="buy" id="save">Сохранить имя</button>
-    <p id="phone">Номер не подключён</p>
-    <button class="buy" id="share">📱 Подключить номер</button>
-  </div>
-  <div class="box">
-    <h2>Мои курсы</h2>
-    <p>Купленные курсы появятся здесь.</p>
-  </div>
+<section id="cart" hidden>
+  <div class="box"><h2 data-t="cart">Корзина</h2><div id="items"></div>
+  <button class="buy" id="checkout" data-t="checkout">Оплатить всё</button></div>
 </section>
 
+<section id="settings" hidden>
+  <div class="box me">
+    <label class="ava" id="ava" for="file">🧁</label>
+    <label for="file"><u data-t="photo">Изменить фото</u></label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <h2 id="name" data-t="guest">Гость</h2>
+    <p id="user" data-t="openTg">Откройте приложение через Telegram</p>
+    <input id="newName" placeholder="Ваше имя" data-p="yourName" maxlength="40">
+    <button class="buy" id="save" data-t="saveName">Сохранить имя</button>
+    <p id="phone" data-t="noPhone">Номер не подключён</p>
+    <button class="buy" id="share" data-t="share">📱 Подключить номер</button>
+  </div>
+  <div class="box">
+    <h2 data-t="mine">Мои курсы</h2>
+    <p data-t="mineText">После подтверждения оплаты видео придут в чат с ботом.</p>
+  </div>
+  <div class="box"><h2 data-t="lang">Язык</h2>
+    <div class="opts"><button data-lang="ru">Русский</button><button data-lang="uz">O‘zbekcha</button></div></div>
+  <div class="box"><h2 data-t="theme">Тема</h2>
+    <div class="opts"><button data-mode="light" data-t="light">Светлая</button><button data-mode="dark" data-t="dark">Тёмная</button></div></div>
+</section>
+
+<dialog id="pay">
+  <h2 id="payTitle"></h2>
+  <p id="payText"></p>
+  <button class="buy" id="paid" data-t="paidBtn">Я оплатил(а)</button>
+  <button class="buy" id="close" data-t="close">Закрыть</button>
+</dialog>
+
 <nav>
-  <button class="on" data-tab="courses">🍰 Курсы</button>
-  <button data-tab="profile">👤 Профиль</button>
+  <button class="on" data-tab="courses">🍰<br><span data-t="courses">Курсы</span></button>
+  <button data-tab="cart">🛒 <span id="count"></span><br><span data-t="cart">Корзина</span></button>
+  <button data-tab="settings">⚙️<br><span data-t="settings">Настройки</span></button>
 </nav>
 
 <script>
 // МЕНЯЙТЕ КУРСЫ ЗДЕСЬ. photo — имя файла фото рядом с index.html.
 const courses = [
-  {title:"Бисквитные торты", text:"Коржи, крем, сборка и выравнивание.", price:500, photo:"tort.jpg", emoji:"🎂", invoice:""},
-  {title:"Макарон", text:"Ровные «юбочки» и три начинки.", price:400, photo:"macaron.jpg", emoji:"🍬", invoice:""},
-  {title:"Круассаны", text:"Слоёное тесто от замеса до выпечки.", price:600, photo:"croissant.jpg", emoji:"🥐", invoice:""}
+  {title:"Бисквитные торты", text:"Коржи, крем, сборка и выравнивание.", photo:"tort.jpg", emoji:"🎂"},
+  {title:"Макарон", text:"Ровные «юбочки» и три начинки.", photo:"macaron.jpg", emoji:"🍬"},
+  {title:"Круассаны", text:"Слоёное тесто от замеса до выпечки.", photo:"croissant.jpg", emoji:"🥐"}
 ];
 
 const $ = id => document.getElementById(id);
@@ -84,16 +127,43 @@ courses.forEach(c => {
   const el = document.createElement("article");
   el.innerHTML = `<div class="photo">${c.emoji}<img src="${c.photo}" alt="${c.title}" onerror="this.remove()"></div>
     <div class="body"><h2>${c.title}</h2><p>${c.text}</p>
-    <div class="row"><b>${c.price} ⭐</b><button class="buy">Купить курс</button></div></div>`;
-  el.querySelector("button").onclick = () => {
-    if (!c.invoice) return say("Оплата скоро заработает 🍰");
-    tg.openInvoice(c.invoice, s => s === "paid" && say("Спасибо за покупку!"));
-  };
+    <div class="row"><button class="buy add" aria-label="В корзину">+</button></div></div>`;
+  el.querySelector(".add").onclick = () => toCart(courses.indexOf(c));
   $("courses").append(el);
 });
 
+// ВСТАВЬТЕ адрес вашего Worker (без / в конце)
+const API = "https://ВАШ-WORKER.workers.dev";
+const call = (path, course) => fetch(API + path, {method:"POST", body:JSON.stringify({initData:tg?.initData, course, lang})})
+  .then(r => { if (!r.ok) throw 0; return r; });
+let chosen;
+async function openPay(i) {
+  chosen = i;
+  $("payTitle").textContent = i.split(".").map(n => t("c")[n][0]).join(", ");
+  $("payText").textContent = t("loading");
+  $("paid").hidden = true;
+  $("pay").showModal();
+  try {
+    const d = await (await call("/info", i)).json();
+    $("payText").textContent = `${t("price")}: ${d.price}\n\n${d.pay}\n\n${t("after")}`;
+    $("paid").hidden = false;
+  } catch { $("payText").textContent = t("loadErr"); }
+}
+$("close").onclick = () => $("pay").close();
+$("paid").onclick = async () => {
+  $("paid").disabled = true;
+  try {
+    await call("/paid", chosen);
+    $("payText").textContent = t("sent");
+    $("paid").hidden = true;
+  } catch { $("payText").textContent = t("sendErr"); }
+  $("paid").disabled = false;
+};
+
 const u = tg?.initDataUnsafe?.user;
 if (u) {
+  delete $("name").dataset.t;
+  delete $("user").dataset.t;
   $("name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ");
   $("user").textContent = u.username ? "@" + u.username : "";
   if (u.photo_url) {
@@ -123,16 +193,14 @@ function showPhoto(src) {
   img.src = src;
   $("ava").replaceChildren(img);
 }
-load("name", v => { if (v) $("name").textContent = $("newName").value = v; });
-load("phone", v => { if (v) $("phone").textContent = v; });
-load("photo", v => { if (v) showPhoto(v); });
 
 $("save").onclick = () => {
   const v = $("newName").value.trim();
-  if (!v) return say("Напишите имя");
+  if (!v) return say(t("enterName"));
   $("name").textContent = v;
+  delete $("name").dataset.t;
   store("name", v);
-  say("Имя сохранено");
+  say(t("saved"));
 };
 
 $("file").onchange = async e => {
@@ -147,26 +215,94 @@ $("file").onchange = async e => {
     const data = c.toDataURL("image/jpeg", 0.8);
     showPhoto(data);
     store("photo", data);
-  } catch { say("Не получилось открыть это фото"); }
+  } catch { say(t("badPhoto")); }
 };
 
 $("share").onclick = () => {
-  if (!u || !tg.isVersionAtLeast("6.9")) return say("Откройте в новой версии Telegram");
+  if (!u || !tg.isVersionAtLeast("6.9")) return say(t("update"));
   tg.requestContact((ok, res) => {
     if (!ok) return;
     let p = res?.responseUnsafe?.contact?.phone_number;
     if (p && !p.startsWith("+")) p = "+" + p;
-    const text = p || "Номер отправлен боту ✅";
-    $("phone").textContent = text;
-    store("phone", text);
+    showPhone(p || "sent");
+    store("phone", p || "sent");
   });
 };
+
+let cart = [];
+function drawCart() {
+  $("count").textContent = cart.length || "";
+  document.querySelectorAll("#courses .add").forEach((b, i) => b.classList.toggle("in", cart.includes(i)));
+  $("checkout").hidden = !cart.length;
+  $("items").replaceChildren(...(cart.length ? cart.map(i => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<b>${t("c")[i][0]}</b><button class="buy" aria-label="Убрать">✕</button>`;
+    row.querySelector("button").onclick = () => saveCart(cart.filter(x => x !== i));
+    return row;
+  }) : [Object.assign(document.createElement("p"), {textContent:t("empty")})]));
+}
+function saveCart(next) {
+  cart = next;
+  store("cart", cart.join("."));
+  drawCart();
+}
+function toCart(i) {
+  if (cart.includes(i)) return say(t("inCart"));
+  tg?.HapticFeedback?.impactOccurred("light");
+  saveCart([...cart, i]);
+}
+$("checkout").onclick = () => openPay(cart.join("."));
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== b.dataset.tab);
   scrollTo(0, 0);
 });
+
+// ЯЗЫКИ
+const T = {
+ru:{lang:"Язык",theme:"Тема",light:"Светлая",dark:"Тёмная",courses:"Курсы",cart:"Корзина",profile:"Профиль",settings:"Настройки",sub:"Курсы по выпечке и десертам",buy:"Купить курс",checkout:"Оплатить всё",photo:"Изменить фото",guest:"Гость",openTg:"Откройте приложение через Telegram",yourName:"Ваше имя",saveName:"Сохранить имя",noPhone:"Номер не подключён",share:"📱 Подключить номер",mine:"Мои курсы",mineText:"После подтверждения оплаты видео придут в чат с ботом.",paidBtn:"Я оплатил(а)",close:"Закрыть",enterName:"Напишите имя",saved:"Имя сохранено",badPhoto:"Не получилось открыть это фото",update:"Откройте в новой версии Telegram",inCart:"Этот курс уже в корзине",empty:"Пока пусто. Нажмите + на курсе.",loading:"Загрузка…",price:"Цена",after:"После перевода нажмите «Я оплатил(а)» и отправьте фото чека в чат бота. Перед этим нажмите в боте Start.",loadErr:"Не удалось загрузить. Откройте приложение из бота ещё раз.",sent:"Заявка отправлена. После проверки бот пришлёт видео в чат.",sendErr:"Ошибка отправки. Попробуйте ещё раз.",phoneSent:"Номер отправлен боту ✅",
+c:courses.map(c => [c.title, c.text])},
+uz:{lang:"Til",theme:"Mavzu",light:"Yorug‘",dark:"Qorong‘i",courses:"Kurslar",cart:"Savat",profile:"Profil",settings:"Sozlamalar",sub:"Pishiriq va shirinliklar kurslari",buy:"Sotib olish",checkout:"Hammasini to‘lash",photo:"Rasmni o‘zgartirish",guest:"Mehmon",openTg:"Ilovani Telegram orqali oching",yourName:"Ismingiz",saveName:"Ismni saqlash",noPhone:"Raqam ulanmagan",share:"📱 Raqamni ulash",mine:"Mening kurslarim",mineText:"To‘lov tasdiqlangach, videolar bot chatiga keladi.",paidBtn:"To‘lov qildim",close:"Yopish",enterName:"Ismingizni yozing",saved:"Ism saqlandi",badPhoto:"Bu rasmni ochib bo‘lmadi",update:"Telegramning yangi versiyasida oching",inCart:"Bu kurs savatda bor",empty:"Savat bo‘sh. Kursdagi + tugmasini bosing.",loading:"Yuklanmoqda…",price:"Narxi",after:"Pul o‘tkazgach, «To‘lov qildim» tugmasini bosing va chek rasmini bot chatiga yuboring. Avval botda Start tugmasini bosing.",loadErr:"Yuklab bo‘lmadi. Ilovani botdan qayta oching.",sent:"Ariza yuborildi. Tekshirilgach, bot videolarni yuboradi.",sendErr:"Yuborishda xatolik. Qayta urinib ko‘ring.",phoneSent:"Raqam botga yuborildi ✅",
+c:[["Biskvit tortlar","Korj, krem, yig‘ish va tekislash."],["Makaron","Tekis «yubka» va uch xil nachinka."],["Kruassanlar","Qatlamli xamir: qorishdan pishirishgacha."]]}
+};
+var lang;
+function t(k) { return T[lang][k]; }
+function showPhone(v) {
+  delete $("phone").dataset.t;
+  if (v === "sent") $("phone").dataset.t = "phoneSent";
+  $("phone").textContent = v === "sent" ? t("phoneSent") : v;
+}
+const pref = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const mark = (attr, v) => document.querySelectorAll(`[data-${attr}]`).forEach(b => b.classList.toggle("on", b.dataset[attr] === v));
+function setLang(v) {
+  lang = v;
+  keep("sh_lang", v);
+  document.documentElement.lang = v;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll("[data-p]").forEach(e => e.placeholder = t(e.dataset.p));
+  document.querySelectorAll("#courses article").forEach((a, i) => {
+    a.querySelector("h2").textContent = t("c")[i][0];
+    a.querySelector("p").textContent = t("c")[i][1];
+  });
+  mark("lang", v);
+  drawCart();
+}
+function setMode(v) {
+  keep("sh_mode", v);
+  document.documentElement.dataset.theme = v;
+  mark("mode", v);
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+setMode(pref("sh_mode") || tg?.colorScheme || "light");
+setLang(pref("sh_lang") || (u?.language_code === "uz" ? "uz" : "ru"));
+load("name", v => { if (v) { $("name").textContent = $("newName").value = v; delete $("name").dataset.t; } });
+load("phone", v => { if (v) showPhone(v); });
+load("photo", v => { if (v) showPhoto(v); });
+load("cart", v => { cart = v ? v.split(".").map(Number).filter(i => courses[i]) : []; drawCart(); });
 </script>
 </body>
 </html>
