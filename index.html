@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shabnam Patisserie</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#a3101f;--milk:#fbf3e4;--card:#fffaf0;--ink:#3a1216;--muted:#7d5a55}
+*{box-sizing:border-box;margin:0}
+body{background:var(--milk);color:var(--ink);font:16px/1.5 "Nunito Sans",sans-serif;padding-bottom:90px}
+header{background:var(--red);color:var(--milk);padding:28px 20px 16px;text-align:center}
+.edge{height:14px;background:radial-gradient(circle at 12px 0,var(--red) 12px,transparent 13px) 0 0/24px 14px}
+h1,h2{font-family:"Playfair Display",serif;line-height:1.2}
+h1{font-size:30px}
+h2{font-size:21px;margin-bottom:6px}
+section{padding:10px 16px;max-width:560px;margin:auto;display:grid;gap:16px}
+[hidden]{display:none!important}
+article,.box{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid #a3101f22}
+.photo{height:180px;display:grid;place-items:center;font-size:64px;background:#f1dcc4;position:relative}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.body,.box{padding:16px}
+p{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+button{border:0;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
+.buy{background:var(--red);color:var(--milk);border-radius:99px;padding:11px 22px}
+.me{text-align:center}
+.ava{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:var(--red);color:var(--milk);display:grid;place-items:center;font-size:38px;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--red);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:var(--milk);padding:10px;border-radius:99px}
+nav button.on{background:var(--milk);color:var(--red)}
+input{width:100%;margin:10px 0;padding:12px;border-radius:14px;border:1px solid #a3101f55;background:var(--milk);color:var(--ink);font:16px "Nunito Sans",sans-serif;text-align:center}
+.ava{cursor:pointer}
+.me .buy{margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>Shabnam Patisserie</h1><div>Курсы по выпечке и десертам</div></header>
+<div class="edge"></div>
+
+<section id="courses"></section>
+
+<section id="profile" hidden>
+  <div class="box me">
+    <label class="ava" id="ava" for="file">🧁</label>
+    <label for="file"><u>Изменить фото</u></label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <h2 id="name">Гость</h2>
+    <p id="user">Откройте приложение через Telegram</p>
+    <input id="newName" placeholder="Ваше имя" maxlength="40">
+    <button class="buy" id="save">Сохранить имя</button>
+    <p id="phone">Номер не подключён</p>
+    <button class="buy" id="share">📱 Подключить номер</button>
+  </div>
+  <div class="box">
+    <h2>Мои курсы</h2>
+    <p>Купленные курсы появятся здесь.</p>
+  </div>
+</section>
+
+<nav>
+  <button class="on" data-tab="courses">🍰 Курсы</button>
+  <button data-tab="profile">👤 Профиль</button>
+</nav>
+
+<script>
+// МЕНЯЙТЕ КУРСЫ ЗДЕСЬ. photo — имя файла фото рядом с index.html.
+const courses = [
+  {title:"Бисквитные торты", text:"Коржи, крем, сборка и выравнивание.", price:500, photo:"tort.jpg", emoji:"🎂", invoice:""},
+  {title:"Макарон", text:"Ровные «юбочки» и три начинки.", price:400, photo:"macaron.jpg", emoji:"🍬", invoice:""},
+  {title:"Круассаны", text:"Слоёное тесто от замеса до выпечки.", price:600, photo:"croissant.jpg", emoji:"🥐", invoice:""}
+];
+
+const $ = id => document.getElementById(id);
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+if (tg?.isVersionAtLeast("6.1")) tg.setHeaderColor("#a3101f");
+const say = text => tg?.isVersionAtLeast("6.2") ? tg.showAlert(text) : alert(text);
+
+courses.forEach(c => {
+  const el = document.createElement("article");
+  el.innerHTML = `<div class="photo">${c.emoji}<img src="${c.photo}" alt="${c.title}" onerror="this.remove()"></div>
+    <div class="body"><h2>${c.title}</h2><p>${c.text}</p>
+    <div class="row"><b>${c.price} ⭐</b><button class="buy">Купить курс</button></div></div>`;
+  el.querySelector("button").onclick = () => {
+    if (!c.invoice) return say("Оплата скоро заработает 🍰");
+    tg.openInvoice(c.invoice, s => s === "paid" && say("Спасибо за покупку!"));
+  };
+  $("courses").append(el);
+});
+
+const u = tg?.initDataUnsafe?.user;
+if (u) {
+  $("name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ");
+  $("user").textContent = u.username ? "@" + u.username : "";
+  if (u.photo_url) {
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => { if (!$("ava").querySelector("img")) $("ava").replaceChildren(img); };
+    img.src = u.photo_url;
+  }
+}
+
+// Имя и номер: облако Telegram. Фото: только на этом устройстве.
+const cloud = tg?.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
+const key = k => "sh_" + (u?.id || "guest") + "_" + k;
+function load(k, done) {
+  let local = "";
+  try { local = localStorage.getItem(key(k)) || ""; } catch {}
+  if (cloud && k !== "photo") cloud.getItem(k, (e, v) => done(v || local));
+  else done(local);
+}
+function store(k, v) {
+  try { localStorage.setItem(key(k), v); } catch {}
+  if (cloud && k !== "photo") cloud.setItem(k, v);
+}
+function showPhoto(src) {
+  const img = new Image();
+  img.alt = "";
+  img.src = src;
+  $("ava").replaceChildren(img);
+}
+load("name", v => { if (v) $("name").textContent = $("newName").value = v; });
+load("phone", v => { if (v) $("phone").textContent = v; });
+load("photo", v => { if (v) showPhoto(v); });
+
+$("save").onclick = () => {
+  const v = $("newName").value.trim();
+  if (!v) return say("Напишите имя");
+  $("name").textContent = v;
+  store("name", v);
+  say("Имя сохранено");
+};
+
+$("file").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const size = Math.min(bmp.width, bmp.height);
+    const c = document.createElement("canvas");
+    c.width = c.height = 240;
+    c.getContext("2d").drawImage(bmp, (bmp.width - size) / 2, (bmp.height - size) / 2, size, size, 0, 0, 240, 240);
+    const data = c.toDataURL("image/jpeg", 0.8);
+    showPhoto(data);
+    store("photo", data);
+  } catch { say("Не получилось открыть это фото"); }
+};
+
+$("share").onclick = () => {
+  if (!u || !tg.isVersionAtLeast("6.9")) return say("Откройте в новой версии Telegram");
+  tg.requestContact((ok, res) => {
+    if (!ok) return;
+    let p = res?.responseUnsafe?.contact?.phone_number;
+    if (p && !p.startsWith("+")) p = "+" + p;
+    const text = p || "Номер отправлен боту ✅";
+    $("phone").textContent = text;
+    store("phone", text);
+  });
+};
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== b.dataset.tab);
+  scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
