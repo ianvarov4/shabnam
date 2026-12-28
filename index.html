@@ -84,6 +84,26 @@ dialog[open]{animation:up .4s cubic-bezier(.2,.9,.3,1)}
 dialog::backdrop{background:#2a0a0e99}
 @keyframes up{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
 .item{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+
+/* Плавное удаление курса из корзины */
+#items .cart-item{
+  overflow:hidden;
+  max-height:120px;
+  opacity:1;
+  transform:translateX(0);
+  transition:max-height .38s ease,opacity .28s ease,transform .38s ease,margin-top .38s ease;
+}
+#items .cart-item.removing{
+  max-height:0;
+  opacity:0;
+  transform:translateX(24px);
+  margin-top:0;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  #items .cart-item{transition:none}
+}
+
 .item svg{width:52px;height:52px;flex:none;background:#f1dcc4;border-radius:12px}
 .item span{flex:1}
 .item b{white-space:nowrap}
@@ -389,9 +409,14 @@ function drawCart() {
   $("cartTotal").textContent = money(cart.length * 189000);
   $("items").replaceChildren(...(cart.length ? cart.map(i => {
     const row = document.createElement("div");
-    row.className = "row";
+    row.className = "row cart-item";
     row.innerHTML = `<span style="flex:1">${t("c")[i][0]}<br><b>${money(189000)}</b></span><button class="buy" aria-label="Убрать">✕</button>`;
-    row.querySelector("button").onclick = () => saveCart(cart.filter(x => x !== i));
+    row.querySelector("button").onclick = () => {
+      if (row.classList.contains("removing")) return;
+      row.classList.add("removing");
+      row.querySelector("button").disabled = true;
+      setTimeout(() => saveCart(cart.filter(x => x !== i)), 390);
+    };
     return row;
   }) : [Object.assign(document.createElement("p"), {textContent:t("empty")})]));
 }
