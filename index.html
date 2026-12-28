@@ -277,7 +277,7 @@ courses.forEach(c => {
 });
 
 // ВСТАВЬТЕ адрес вашего Worker (без / в конце)
-const API = "https://ВАШ-WORKER.workers.dev";
+const API = "https://shabnam.i-anvarov929.workers.dev";
 const call = (path, course) => fetch(API + path, {method:"POST", keepalive:true, body:JSON.stringify({initData:tg?.initData, course, lang})})
   .then(r => { if (!r.ok) throw 0; return r; });
 let chosen = [], message = "";
