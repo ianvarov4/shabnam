@@ -153,7 +153,7 @@ header{position:relative;padding-top:64px}
 <div class="edge"></div>
 
 <div id="hero">
-  <div id="heroBox"><span class="tag" id="heroTag">darslig</span><div id="slides"><div id="track"></div></div></div>
+  <div id="heroBox"><span class="tag" id="heroTag">darslik</span><div id="slides"><div id="track"></div></div></div>
   <div id="dots"></div>
 </div>
 
@@ -189,7 +189,7 @@ header{position:relative;padding-top:64px}
 </section>
 
 <dialog id="view">
-  <div class="big"><span class="tag">darslig</span><div id="vIcon"></div></div>
+  <div class="big"><span class="tag">darslik</span><div id="vIcon"></div></div>
   <h2 id="vTitle"></h2>
   <p id="vText"></p>
   <div class="row"><b id="vPrice"></b><span class="btns"><button class="round" id="vDel" aria-label="Olib tashlash">−</button><button class="round" id="vAdd" aria-label="Savatga">+</button></span></div>
@@ -249,7 +249,7 @@ const say = text => tg?.isVersionAtLeast("6.2") ? tg.showAlert(text) : alert(tex
 courses.forEach(c => {
   const el = document.createElement("article");
   el.innerHTML = `<div class="photo">${c.icon}</div>
-    <span class="tag">darslig</span><div class="body"><h2>${c.title}</h2><p>${c.text}</p>
+    <span class="tag">darslik</span><div class="body"><h2>${c.title}</h2><p>${c.text}</p>
     <div class="row"><b>189 000 so‘m</b><span class="btns"><button class="buy del" aria-label="Olib tashlash">−</button><button class="buy add" aria-label="В корзину">+</button></span></div></div>`;
   el.querySelector(".del").onclick = () => saveCart(cart.filter(x => x !== courses.indexOf(c)));
   el.querySelector(".add").onclick = () => toCart(courses.indexOf(c));
