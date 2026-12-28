@@ -32,12 +32,6 @@ button{border:0;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
 .me{text-align:center}
 .ava{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:var(--red);color:var(--milk);display:grid;place-items:center;font-size:38px;overflow:hidden}
 .ava img{width:100%;height:100%;object-fit:cover}
-nav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:stretch;gap:4px;padding:7px;border:1px solid #ffffff80;border-radius:26px;background:color-mix(in srgb,var(--red) 76%,transparent);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 35px #2a0a0e35;isolation:isolate;overflow:hidden}
-nav .glass-indicator{position:absolute;z-index:0;top:7px;bottom:7px;left:7px;width:calc((100% - 14px - 8px)/3);border-radius:20px;background:linear-gradient(145deg,#ffffffed,#ffffffa8);border:1px solid #ffffffcc;box-shadow:0 2px 12px #2a0a0e22,inset 0 1px 0 #ffffff;pointer-events:none;transition:transform .58s cubic-bezier(.22,1,.36,1),width .58s cubic-bezier(.22,1,.36,1)}\nnav{touch-action:pan-y;user-select:none;-webkit-user-select:none}\nnav button{touch-action:pan-y}
-nav button{font-size:12px!important;position:relative;z-index:1;flex:1;background:transparent;color:var(--milk);padding:10px 4px;border-radius:20px;transition:color .35s ease,transform .4s cubic-bezier(.2,.9,.3,1)}
-nav button.on{background:transparent;color:var(--red);transform:scale(1.03)}
-nav button:active{transform:scale(.93)}
-@media(prefers-reduced-motion:reduce){nav .glass-indicator,nav button{transition:none}}
 input{width:100%;margin:10px 0;padding:12px;border-radius:14px;border:1px solid #a3101f55;background:var(--bg);color:var(--ink);font:16px "Nunito Sans",sans-serif;text-align:center}
 .ava{cursor:pointer}
 .me .buy{margin:4px 0}
@@ -46,7 +40,6 @@ dialog p{white-space:pre-line;margin:10px 0;user-select:text}
 dialog .buy{width:100%;margin-top:8px}
 section:not([hidden]){animation:in .35s ease}
 @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-nav button{transition:background-color .3s,color .3s}
 @media(prefers-reduced-motion:reduce){section:not([hidden]){animation:none}}
 #courses{grid-template-columns:1fr}
 #courses article{display:flex;flex-direction:column}
@@ -73,7 +66,6 @@ nav button{transition:background-color .3s,color .3s}
 #courses .del{opacity:0;visibility:hidden;transform:translateX(48px) rotate(180deg) scale(.6);transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .25s,visibility .4s}
 #courses .del.show{opacity:1;visibility:visible;transform:none}
 @media(prefers-reduced-motion:reduce){#courses .add,#courses .del{transition:none}}
-nav{z-index:10}
 .me{display:flex;gap:14px;align-items:center;text-align:left;padding:14px}
 .me .ava{width:76px;height:76px;margin:0;flex:none;font-size:30px}
 .me .info{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -103,17 +95,67 @@ dialog::backdrop{background:#2a0a0e99}
 #cartBar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));padding:12px 16px}
 #cartBar .total{margin:0;border:0;padding:0}
 #cartBar .buy{width:100%;margin-top:10px}
-#support{display:none;position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9;align-items:center;gap:8px}
-#settings:not([hidden]) ~ #support{display:flex}
-#supBtn{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;background:var(--red);font-size:22px}
-#supNum{background:var(--red);color:#fbf3e4;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:99px;white-space:nowrap;opacity:0;visibility:hidden;transform:translateX(62px) scale(.6);transform-origin:right;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .25s,visibility .4s}
-#support.open #supNum{opacity:1;visibility:visible;transform:none}
-@media(prefers-reduced-motion:reduce){#supNum{transition:none}}
+nav{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:24px;box-shadow:0 6px 24px #2a0a0e33}
+nav button{position:relative;background:none;color:var(--muted);padding:10px 0 8px;font-size:11px}
+nav button i{display:block;font-style:normal;font-size:20px;height:28px}
+nav button.on{color:var(--red)}
+nav button.on i{visibility:hidden}
+nav button b{position:absolute;top:4px;left:58%;font-size:12px;color:var(--red)}
+.ball{position:absolute;z-index:1;top:-20px;left:0;width:25%;height:52px;display:grid;place-items:center;font-size:22px;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.3,.5,1)}
+.ball::before{content:"";position:absolute;z-index:-1;width:52px;height:52px;border-radius:50%;background:var(--red);border:4px solid var(--bg)}
+.ball{isolation:isolate}
+body{padding-bottom:110px}
+#cartBar{bottom:calc(108px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){.ball{transition:none}}
+nav{background:var(--red)}
+nav button,nav button.on{color:#fbf3e4}
+nav button b{color:#fbf3e4}
+nav button i{display:grid;place-items:center;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s}
+nav button.on i{visibility:visible;opacity:0;transform:translateY(-22px) scale(.6)}
+.ball{transition:transform .6s cubic-bezier(.45,0,.2,1)}
+#phone{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.ball,nav button i{transition:none}}
+header{position:relative;padding-top:64px}
+#topCart{position:absolute;top:12px;right:14px;width:46px;height:46px;border-radius:50%;background:#ffffff22;border:2px solid #fbf3e4;display:grid;place-items:center}
+#topCount{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:99px;background:#fbf3e4;color:var(--red);font-size:12px;line-height:20px}
+#hero{max-width:560px;margin:auto;padding:10px 16px 0}
+#slides{user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:20px;touch-action:pan-y}
+#track{display:flex;transition:transform 1s cubic-bezier(.65,0,.35,1)}
+.slide{position:relative;flex:0 0 100%;display:flex;align-items:center;gap:8px;padding:30px 14px 14px;background:#f1dcc4;color:#3a1216;text-align:left}
+.slide svg{width:130px;height:130px;flex:none}
+.about strong{display:block;font:700 20px/1.25 "Playfair Display",serif}
+.about em{display:block;margin-top:10px;font-style:normal;font-weight:700;color:#a3101f}
+#dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+#dots button{width:8px;height:8px;padding:0;border-radius:99px;background:#a3101f44;transition:width .3s,background-color .3s}
+#dots button.on{width:22px;background:var(--red)}
+#view .big{position:relative;background:#f1dcc4;border-radius:18px;text-align:center;padding:24px 10px 6px;margin-bottom:12px;overflow:hidden}
+#view .big svg{width:200px;max-width:100%}
+#view .btns{display:flex;gap:8px}
+.round{width:48px;height:48px;border-radius:50%;background:var(--red);color:#fbf3e4;border:2px solid var(--red);font-size:26px}
+#vAdd{position:relative;z-index:1;transition:background-color .3s,color .3s}
+#vAdd.in{background:#fff;color:var(--red)}
+#vDel{opacity:0;visibility:hidden;transform:translateX(56px) rotate(180deg) scale(.6);transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .25s,visibility .4s}
+#vDel.show{opacity:1;visibility:visible;transform:none}
+@media(prefers-reduced-motion:reduce){#track,#vAdd,#vDel{transition:none}}
+#dots button{position:relative;overflow:hidden;transition:width .5s,background-color .5s}
+#dots button.on{width:36px;background:#a3101f55}
+#dots span{position:absolute;inset:0;background:#6b0712;transform:scaleX(0);transform-origin:left;visibility:hidden}
+#dots .on span{visibility:visible}
+:root[data-theme="dark"] #dots span{background:#e0485a}
+#heroBox{position:relative;overflow:hidden;border-radius:20px}
+#heroTag{z-index:2;pointer-events:none}
 </style>
 </head>
 <body>
-<header><h1>Shabnam Patisserie</h1><div data-t="sub">Курсы по выпечке и десертам</div></header>
+<header>
+<button id="topCart" aria-label="Savat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fbf3e4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg><b id="topCount" hidden></b></button>
+<h1>Shabnam Patisserie</h1><div data-t="sub">Курсы по выпечке и десертам</div></header>
 <div class="edge"></div>
+
+<div id="hero">
+  <div id="heroBox"><span class="tag" id="heroTag">darslig</span><div id="slides"><div id="track"></div></div></div>
+  <div id="dots"></div>
+</div>
 
 <section id="courses"></section>
 
@@ -124,14 +166,17 @@ dialog::backdrop{background:#2a0a0e99}
   <button class="buy" id="checkout" data-t="checkout">Оплатить всё</button></div>
 </section>
 
+<section id="results" hidden>
+  <div class="box" style="text-align:center;padding:48px 20px"><h2 data-t="soon">Tez orada!</h2></div>
+</section>
+
 <section id="settings" hidden>
   <div class="box me">
-    <label class="ava" id="ava" for="file">🧁</label>
+    <label class="ava" id="ava" for="file"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fbf3e4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg></label>
     <input type="file" id="file" accept="image/*" hidden>
     <div class="info">
       <h2 id="name" data-t="guest">Mehmon</h2>
       <p id="user" data-t="openTg"></p>
-      <p id="phone" data-t="noPhone" role="button" tabindex="0"></p>
       <div class="edit"><input id="newName" data-p="yourName" maxlength="40"><button class="buy" id="save" aria-label="Saqlash">✓</button></div>
     </div>
   </div>
@@ -143,10 +188,13 @@ dialog::backdrop{background:#2a0a0e99}
     <div class="opts"><button data-mode="light" data-t="light">Светлая</button><button data-mode="dark" data-t="dark">Тёмная</button></div></div>
 </section>
 
-<div id="support">
-  <a id="supNum" href="tel:+998909065874">+998 90 906 5874</a>
-  <button id="supBtn" aria-label="Yordam" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fbf3e4" aria-hidden="true" style="transform:scaleX(-1);vertical-align:middle"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.400.6 3.600.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.3 0 .7-.2 1z"/></svg></button>
-</div>
+<dialog id="view">
+  <div class="big"><span class="tag">darslig</span><div id="vIcon"></div></div>
+  <h2 id="vTitle"></h2>
+  <p id="vText"></p>
+  <div class="row"><b id="vPrice"></b><span class="btns"><button class="round" id="vDel" aria-label="Olib tashlash">−</button><button class="round" id="vAdd" aria-label="Savatga">+</button></span></div>
+  <button class="buy" id="vClose">Yopish</button>
+</dialog>
 
 <dialog id="pay">
   <h2>To‘lov</h2>
@@ -166,10 +214,11 @@ dialog::backdrop{background:#2a0a0e99}
 </dialog>
 
 <nav>
-  <span class="glass-indicator" aria-hidden="true"></span>
-  <button class="on" data-tab="courses">🍰<br><span data-t="courses">Курсы</span></button>
-  <button data-tab="cart">🛒 <span id="count"></span><br><span data-t="cart">Корзина</span></button>
-  <button data-tab="settings">⚙️<br><span data-t="settings">Настройки</span></button>
+  <span class="ball" id="ball" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fbf3e4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 15q2.300 2 4.700 0t4.600 0t4.700 0M12 11V8M12 4v1"/></svg></span>
+  <button class="on" data-tab="courses"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fbf3e4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 15q2.300 2 4.700 0t4.600 0t4.700 0M12 11V8M12 4v1"/></svg></i><span data-t="courses">Kurslar</span></button>
+  <button data-tab="cart"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fbf3e4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg></i><span data-t="cart">Savat</span><b id="count"></b></button>
+  <button data-tab="results"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fbf3e4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.700 5.600 6.100.8-4.500 4.200 1.200 6L12 16.700 6.500 19.600l1.200-6L3.200 9.400l6.100-.8z"/></svg></i><span data-t="results">Natijalar</span></button>
+  <button data-tab="settings"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fbf3e4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></i><span data-t="settings">Sozlamalar</span></button>
 </nav>
 
 <script>
@@ -229,7 +278,7 @@ function openPay(ids) {
 }
 $("close").onclick = () => $("pay").close();
 $("card").onclick = () => navigator.clipboard?.writeText("5614682917546667")
-  .then(() => $("copyHint").textContent = "Nusxalandi ✅").catch(() => {});
+  .then(() => $("copyHint").textContent = "Nusxalandi").catch(() => {});
 $("paid").onclick = () => {
   if (!API.includes("ВАШ")) call("/paid", chosen.join(".")).catch(() => {});
   const link = "https://t.me/shabnamrazzakova?text=" + encodeURIComponent(message);
@@ -328,20 +377,12 @@ $("cropSave").onclick = () => {
 };
 $("cropClose").onclick = () => $("crop").close();
 
-function askPhone() {
-  if (!u || !tg.isVersionAtLeast("6.9")) return;
-  tg.requestContact((ok, res) => {
-    if (!ok) return;
-    let p = res?.responseUnsafe?.contact?.phone_number;
-    if (p && !p.startsWith("+")) p = "+" + p;
-    showPhone(p || "sent");
-    store("phone", p || "sent");
-  });
-};
 
 let cart = [];
 function drawCart() {
-  $("count").textContent = cart.length || "";
+  $("count").textContent = $("topCount").textContent = cart.length || "";
+  $("topCount").hidden = !cart.length;
+  updateView();
   document.querySelectorAll("#courses .del").forEach((b, i) => b.classList.toggle("show", cart.includes(i)));
   document.querySelectorAll("#courses .add").forEach((b, i) => b.classList.toggle("in", cart.includes(i)));
   $("cartBar").hidden = !cart.length;
@@ -366,141 +407,34 @@ function toCart(i) {
 }
 $("checkout").onclick = () => openPay(cart.join("."));
 
-const tabButtons = [...document.querySelectorAll("nav button")];
-const tabNav = document.querySelector("nav");
-const tabIndicator = document.querySelector(".glass-indicator");
-let draggingTabs = false;
-let dragStartX = 0;
-let indicatorStartX = 0;
-let didDragTabs = false;
-
-function moveTabIndicator(button, animate = true) {
-  if (!button || !tabIndicator) return;
-  const navRect = tabNav.getBoundingClientRect();
-  const buttonRect = button.getBoundingClientRect();
-  if (!animate) tabIndicator.style.transition = "none";
-  tabIndicator.style.width = buttonRect.width + "px";
-  tabIndicator.style.transform = `translateX(${buttonRect.left - navRect.left - 7}px)`;
-  if (!animate) requestAnimationFrame(() => tabIndicator.style.removeProperty("transition"));
-}
-
+// Вкладки: красный кружок едет к выбранной, прокрутка запоминается
+const tabs = [...document.querySelectorAll("nav button")];
 const scrolls = {};
-function activateTab(button) {
-  if (!button) return;
-  const next = document.getElementById(button.dataset.tab);
-  const current = document.querySelector("section:not([hidden])");
-  if (!next || current === next) {
-    tabButtons.forEach(item => item.classList.toggle("on", item === button));
-    moveTabIndicator(button);
-    return;
-  }
-
-  tabButtons.forEach(item => item.classList.toggle("on", item === button));
-  moveTabIndicator(button);
-
-  const showNext = () => {
-    const open = document.querySelector("section:not([hidden])");
-    if (open) scrolls[open.id] = window.scrollY;
-    document.querySelectorAll("section").forEach(section => {
-      section.hidden = section !== next;
-    });
-    window.scrollTo({top: scrolls[next.id] || 0, behavior: "instant"});
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      next.animate(
-        [
-          {opacity: 0, transform: "translateY(10px) scale(.99)", filter: "blur(3px)"},
-          {opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"}
-        ],
-        {duration: 240, easing: "ease-out"}
-      );
-    }
-  };
-
-  if (current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    current.animate(
-      [
-        {opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"},
-        {opacity: 0, transform: "translateY(-5px) scale(.99)", filter: "blur(4px)"}
-      ],
-      {duration: 130, easing: "ease-in"}
-    ).onfinish = showNext;
-  } else {
-    showNext();
-  }
-}
-
-tabButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    if (didDragTabs) return;
-    activateTab(button);
-  });
+$("topCart").onclick = () => document.querySelector('nav button[data-tab="cart"]').click();
+tabs.forEach((button, n) => button.onclick = () => {
+  const open = document.querySelector("section:not([hidden])");
+  if (open.id === button.dataset.tab) return;
+  scrolls[open.id] = window.scrollY;
+  tabs.forEach(b => b.classList.toggle("on", b === button));
+  document.querySelectorAll("section").forEach(x => x.hidden = x.id !== button.dataset.tab);
+  window.scrollTo({top: scrolls[button.dataset.tab] || 0, behavior: "instant"});
+  $("ball").style.transform = `translateX(${n * 100}%)`;
+  $("topCart").hidden = $("hero").hidden = button.dataset.tab !== "courses";
+  $("ball").innerHTML = button.querySelector("i").innerHTML;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    $("ball").firstElementChild.animate(
+      [{opacity: 0, transform: "translateY(24px) scale(.5)"}, {opacity: 1, transform: "none"}],
+      {duration: 500, delay: 150, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards"});
 });
 
-// Проведите пальцем по нижней панели: стеклянная плашка будет следовать за пальцем.
-tabNav.addEventListener("pointerdown", event => {
-  if (event.pointerType === "mouse" && event.button !== 0) return;
-  const navRect = tabNav.getBoundingClientRect();
-  const indicatorRect = tabIndicator.getBoundingClientRect();
-  draggingTabs = true;
-  didDragTabs = false;
-  dragStartX = event.clientX;
-  indicatorStartX = indicatorRect.left - navRect.left - 7;
-  tabIndicator.style.transition = "none";
-});
-
-tabNav.addEventListener("pointermove", event => {
-  if (!draggingTabs) return;
-  const dx = event.clientX - dragStartX;
-  if (Math.abs(dx) > 5 && !didDragTabs) { didDragTabs = true; tabNav.setPointerCapture?.(event.pointerId); }
-  const navRect = tabNav.getBoundingClientRect();
-  const maxX = navRect.width - tabIndicator.offsetWidth - 14;
-  const x = Math.max(0, Math.min(maxX, indicatorStartX + dx));
-  tabIndicator.style.transform = `translateX(${x}px)`;
-});
-
-function finishTabDrag() {
-  if (!draggingTabs) return;
-  draggingTabs = false;
-  tabIndicator.style.removeProperty("transition");
-  if (didDragTabs) {
-    const center = tabIndicator.getBoundingClientRect().left + tabIndicator.getBoundingClientRect().width / 2;
-    const nearest = tabButtons.reduce((best, button) => {
-      const r = button.getBoundingClientRect();
-      const distance = Math.abs(center - (r.left + r.width / 2));
-      return !best || distance < best.distance ? {button, distance} : best;
-    }, null);
-    activateTab(nearest?.button);
-    // Не даём отпусканию пальца случайно вызвать click по кнопке.
-    setTimeout(() => { didDragTabs = false; }, 80);
-  } else {
-    didDragTabs = false;
-  }
-}
-tabNav.addEventListener("pointerup", finishTabDrag);
-tabNav.addEventListener("pointercancel", finishTabDrag);
-
-window.addEventListener("resize", () => {
-  moveTabIndicator(document.querySelector("nav button.on"), false);
-});
-requestAnimationFrame(() => {
-  moveTabIndicator(document.querySelector("nav button.on"), false);
-});
-
-$("supBtn").onclick = () => $("supBtn").setAttribute("aria-expanded", $("support").classList.toggle("open"));
-$("supNum").onclick = () => navigator.clipboard?.writeText("+998909065874").catch(() => {});
 
 // ЯЗЫКИ
 const T = {
-uz:{lang:"Til",theme:"Mavzu",light:"Yorug‘",dark:"Qorong‘i",courses:"Kurslar",cart:"Savat",profile:"Profil",settings:"Sozlamalar",sub:"Pishiriq va shirinliklar kurslari",buy:"Sotib olish",checkout:"Hammasini to‘lash",photo:"Rasmni o‘zgartirish",guest:"Mehmon",openTg:"Ilovani Telegram orqali oching",yourName:"Ismingiz",saveName:"Ismni saqlash",noPhone:"📱 Raqamni ulash",share:"📱 Raqamni ulash",mine:"Mening kurslarim",mineText:"To‘lov tasdiqlangach, videolar bot chatiga keladi.",paidBtn:"Chek yuborish",close:"Yopish",enterName:"Ismingizni yozing",saved:"Ism saqlandi",badPhoto:"Bu rasmni ochib bo‘lmadi",update:"Telegramning yangi versiyasida oching",inCart:"Bu kurs savatda bor",empty:"Savat bo‘sh. Kursdagi + tugmasini bosing.",loading:"Yuklanmoqda…",price:"Narxi",after:"Summani kartaga o‘tkazing, «Chek yuborish» tugmasini bosing va ochilgan chatda chek rasmini yuboring.",receipt:"Assalomu alaykum! Kurslar uchun to‘lov qildim",loadErr:"Yuklab bo‘lmadi. Ilovani botdan qayta oching.",sent:"Ariza yuborildi. Tekshirilgach, bot videolarni yuboradi.",sendErr:"Yuborishda xatolik. Qayta urinib ko‘ring.",phoneSent:"Raqam botga yuborildi ✅",
+uz:{results:"Natijalar",soon:"Tez orada!",soonText:"Hozircha natija va fikrlar yo‘q. Tez orada ularni shu yerda qo‘shamiz.",lang:"Til",theme:"Mavzu",light:"Yorug‘",dark:"Qorong‘i",courses:"Kurslar",cart:"Savat",profile:"Profil",settings:"Sozlamalar",sub:"Pishiriq va shirinliklar kurslari",buy:"Sotib olish",checkout:"Hammasini to‘lash",photo:"Rasmni o‘zgartirish",guest:"Mehmon",openTg:"Ilovani Telegram orqali oching",yourName:"Ismingiz",saveName:"Ismni saqlash",noPhone:"Raqamni ulash",share:"Raqamni ulash",mine:"Mening kurslarim",mineText:"To‘lov tasdiqlangach, videolar bot chatiga keladi.",paidBtn:"Chek yuborish",close:"Yopish",enterName:"Ismingizni yozing",saved:"Ism saqlandi",badPhoto:"Bu rasmni ochib bo‘lmadi",update:"Telegramning yangi versiyasida oching",inCart:"Bu kurs savatda bor",empty:"Savat bo‘sh. Kursdagi + tugmasini bosing.",loading:"Yuklanmoqda…",price:"Narxi",after:"Summani kartaga o‘tkazing, «Chek yuborish» tugmasini bosing va ochilgan chatda chek rasmini yuboring.",receipt:"Assalomu alaykum! Kurslar uchun to‘lov qildim",loadErr:"Yuklab bo‘lmadi. Ilovani botdan qayta oching.",sent:"Ariza yuborildi. Tekshirilgach, bot videolarni yuboradi.",sendErr:"Yuborishda xatolik. Qayta urinib ko‘ring.",phoneSent:"Raqam botga yuborildi",
 c:courses.map(c => [c.title, c.text])}
 };
 var lang;
 function t(k) { return T[lang][k]; }
-function showPhone(v) {
-  delete $("phone").dataset.t;
-  if (v === "sent") $("phone").dataset.t = "phoneSent";
-  $("phone").textContent = v === "sent" ? t("phoneSent") : v;
-}
 const pref = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const mark = (attr, v) => document.querySelectorAll(`[data-${attr}]`).forEach(b => b.classList.toggle("on", b.dataset[attr] === v));
@@ -525,11 +459,107 @@ function setMode(v) {
 document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
 setMode(pref("sh_mode") || tg?.colorScheme || "light");
 setLang("uz");
-$("phone").onclick = askPhone;
 load("name", v => { if (v) { $("name").textContent = $("newName").value = v; delete $("name").dataset.t; } });
-load("phone", v => v ? showPhone(v) : askPhone());
 load("photo", v => { if (v) showPhoto(v); });
 load("cart", v => { cart = v ? v.split(".").map(Number).filter(i => courses[i]) : []; drawCart(); });
+
+// Карусель: курс меняется каждые 5 секунд
+var viewing = null;
+let slide = 0, pos = 1, fill, drag = null, swiped = false;
+function updateView() {
+  if (viewing === null) return;
+  const inCart = cart.includes(viewing);
+  $("vAdd").classList.toggle("in", inCart);
+  $("vDel").classList.toggle("show", inCart);
+}
+function openCourse(i) {
+  viewing = i;
+  $("vIcon").innerHTML = courses[i].icon;
+  $("vTitle").textContent = courses[i].title;
+  $("vText").textContent = courses[i].text;
+  $("vPrice").textContent = money(189000);
+  updateView();
+  $("view").showModal();
+}
+const count = courses.length;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const track = $("track");
+function move(px = 0, smooth = true) {
+  track.style.transition = smooth && !reduce ? "" : "none";
+  track.style.transform = `translateX(calc(${-pos * 100}% + ${px}px))`;
+}
+// если стоим на копии крайнего курса, незаметно переходим на настоящий
+function normalize() {
+  if (pos >= 1 && pos <= count) return;
+  pos = pos < 1 ? count : 1;
+  move(0, false);
+  track.offsetWidth;
+}
+function startTimer() {
+  fill?.cancel();
+  const bar = $("dots").children[slide].firstElementChild;
+  fill = bar.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {duration: 5000, fill: "forwards"});
+  fill.onfinish = () => goTo(slide + 1);
+}
+function goTo(n) {
+  normalize();
+  const next = (n + count) % count;
+  const changed = next !== slide;
+  pos = n + 1;
+  slide = next;
+  move();
+  [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i === slide));
+  if (changed && !reduce)
+    $("heroTag").animate(
+      [{transform: "none", opacity: 1}, {transform: "translateY(-105%)", opacity: 0, offset: .2},
+       {transform: "translateY(-105%)", opacity: 0, offset: .7}, {transform: "none", opacity: 1}],
+      {duration: 1300, easing: "ease-in-out"});
+  startTimer();
+}
+function makeSlide(i) {
+  const c = courses[i], b = document.createElement("button");
+  b.className = "slide";
+  b.innerHTML = `${c.icon}<span class="about"><strong>${c.title}</strong><em>${money(189000)}</em></span>`;
+  b.onclick = () => { if (!swiped) { fill.pause(); openCourse(i); } };
+  return b;
+}
+track.append(makeSlide(count - 1), ...courses.map((c, i) => makeSlide(i)), makeSlide(0));
+courses.forEach((c, i) => {
+  const d = document.createElement("button");
+  d.setAttribute("aria-label", c.title);
+  d.append(document.createElement("span"));
+  d.onclick = () => goTo(i);
+  $("dots").append(d);
+});
+track.ontransitionend = e => { if (e.target === track && !drag) normalize(); };
+const slides = $("slides");
+slides.onpointerdown = e => {
+  normalize();
+  swiped = false;
+  drag = {x: e.clientX, dx: 0};
+  fill.pause();
+};
+slides.onpointermove = e => {
+  if (!drag) return;
+  drag.dx = e.clientX - drag.x;
+  if (Math.abs(drag.dx) > 8) {
+    if (!swiped) slides.setPointerCapture(e.pointerId);
+    swiped = true;
+    move(drag.dx, false);
+  }
+};
+slides.onpointerup = slides.onpointercancel = () => {
+  if (!drag) return;
+  const dx = drag.dx;
+  drag = null;
+  if (Math.abs(dx) > 50) goTo(slide + (dx < 0 ? 1 : -1));
+  else { move(); if (!$("view").open) fill.play(); }
+};
+$("view").addEventListener("close", () => fill.play());
+$("vAdd").onclick = () => toCart(viewing);
+$("vDel").onclick = () => saveCart(cart.filter(x => x !== viewing));
+$("vClose").onclick = () => $("view").close();
+goTo(0);
 </script>
 </body>
 </html>
