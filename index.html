@@ -99,6 +99,16 @@ dialog::backdrop{background:#2a0a0e99}
 #card{width:100%;margin-top:14px;padding:14px;border-radius:16px;background:var(--red);color:#fbf3e4;font-size:20px;letter-spacing:1px}
 #card small{display:block;font-size:12px;letter-spacing:0;font-weight:400}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+#cart{min-height:calc(100vh - 230px);align-content:space-between}
+#cartBar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));padding:12px 16px}
+#cartBar .total{margin:0;border:0;padding:0}
+#cartBar .buy{width:100%;margin-top:10px}
+#support{display:none;position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9;align-items:center;gap:8px}
+#settings:not([hidden]) ~ #support{display:flex}
+#supBtn{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;background:var(--red);font-size:22px}
+#supNum{background:var(--red);color:#fbf3e4;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:99px;white-space:nowrap;opacity:0;visibility:hidden;transform:translateX(62px) scale(.6);transform-origin:right;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .25s,visibility .4s}
+#support.open #supNum{opacity:1;visibility:visible;transform:none}
+@media(prefers-reduced-motion:reduce){#supNum{transition:none}}
 </style>
 </head>
 <body>
@@ -109,6 +119,8 @@ dialog::backdrop{background:#2a0a0e99}
 
 <section id="cart" hidden>
   <div class="box"><h2 data-t="cart">Корзина</h2><div id="items"></div>
+  </div>
+  <div class="box" id="cartBar"><div class="row total"><span>Jami</span><b id="cartTotal"></b></div>
   <button class="buy" id="checkout" data-t="checkout">Оплатить всё</button></div>
 </section>
 
@@ -130,6 +142,11 @@ dialog::backdrop{background:#2a0a0e99}
   <div class="box"><h2 data-t="theme">Тема</h2>
     <div class="opts"><button data-mode="light" data-t="light">Светлая</button><button data-mode="dark" data-t="dark">Тёмная</button></div></div>
 </section>
+
+<div id="support">
+  <a id="supNum" href="tel:+998909065874">+998 90 906 5874</a>
+  <button id="supBtn" aria-label="Yordam" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fbf3e4" aria-hidden="true" style="transform:scaleX(-1);vertical-align:middle"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.400.6 3.600.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.3 0 .7-.2 1z"/></svg></button>
+</div>
 
 <dialog id="pay">
   <h2>To‘lov</h2>
@@ -192,7 +209,7 @@ courses.forEach(c => {
 
 // ВСТАВЬТЕ адрес вашего Worker (без / в конце)
 const API = "https://ВАШ-WORKER.workers.dev";
-const call = (path, course) => fetch(API + path, {method:"POST", body:JSON.stringify({initData:tg?.initData, course, lang})})
+const call = (path, course) => fetch(API + path, {method:"POST", keepalive:true, body:JSON.stringify({initData:tg?.initData, course, lang})})
   .then(r => { if (!r.ok) throw 0; return r; });
 let chosen = [], message = "";
 const money = n => n.toLocaleString("ru-RU") + " so‘m";
@@ -327,11 +344,12 @@ function drawCart() {
   $("count").textContent = cart.length || "";
   document.querySelectorAll("#courses .del").forEach((b, i) => b.classList.toggle("show", cart.includes(i)));
   document.querySelectorAll("#courses .add").forEach((b, i) => b.classList.toggle("in", cart.includes(i)));
-  $("checkout").hidden = !cart.length;
+  $("cartBar").hidden = !cart.length;
+  $("cartTotal").textContent = money(cart.length * 189000);
   $("items").replaceChildren(...(cart.length ? cart.map(i => {
     const row = document.createElement("div");
     row.className = "row";
-    row.innerHTML = `<b>${t("c")[i][0]}</b><button class="buy" aria-label="Убрать">✕</button>`;
+    row.innerHTML = `<span style="flex:1">${t("c")[i][0]}<br><b>${money(189000)}</b></span><button class="buy" aria-label="Убрать">✕</button>`;
     row.querySelector("button").onclick = () => saveCart(cart.filter(x => x !== i));
     return row;
   }) : [Object.assign(document.createElement("p"), {textContent:t("empty")})]));
@@ -366,6 +384,7 @@ function moveTabIndicator(button, animate = true) {
   if (!animate) requestAnimationFrame(() => tabIndicator.style.removeProperty("transition"));
 }
 
+const scrolls = {};
 function activateTab(button) {
   if (!button) return;
   const next = document.getElementById(button.dataset.tab);
@@ -380,9 +399,12 @@ function activateTab(button) {
   moveTabIndicator(button);
 
   const showNext = () => {
+    const open = document.querySelector("section:not([hidden])");
+    if (open) scrolls[open.id] = window.scrollY;
     document.querySelectorAll("section").forEach(section => {
       section.hidden = section !== next;
     });
+    window.scrollTo({top: scrolls[next.id] || 0, behavior: "instant"});
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       next.animate(
         [
@@ -405,7 +427,6 @@ function activateTab(button) {
   } else {
     showNext();
   }
-  window.scrollTo({top: 0, behavior: "smooth"});
 }
 
 tabButtons.forEach(button => {
@@ -425,13 +446,12 @@ tabNav.addEventListener("pointerdown", event => {
   dragStartX = event.clientX;
   indicatorStartX = indicatorRect.left - navRect.left - 7;
   tabIndicator.style.transition = "none";
-  tabNav.setPointerCapture?.(event.pointerId);
 });
 
 tabNav.addEventListener("pointermove", event => {
   if (!draggingTabs) return;
   const dx = event.clientX - dragStartX;
-  if (Math.abs(dx) > 5) didDragTabs = true;
+  if (Math.abs(dx) > 5 && !didDragTabs) { didDragTabs = true; tabNav.setPointerCapture?.(event.pointerId); }
   const navRect = tabNav.getBoundingClientRect();
   const maxX = navRect.width - tabIndicator.offsetWidth - 14;
   const x = Math.max(0, Math.min(maxX, indicatorStartX + dx));
@@ -465,6 +485,9 @@ window.addEventListener("resize", () => {
 requestAnimationFrame(() => {
   moveTabIndicator(document.querySelector("nav button.on"), false);
 });
+
+$("supBtn").onclick = () => $("supBtn").setAttribute("aria-expanded", $("support").classList.toggle("open"));
+$("supNum").onclick = () => navigator.clipboard?.writeText("+998909065874").catch(() => {});
 
 // ЯЗЫКИ
 const T = {
